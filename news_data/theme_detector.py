@@ -1,4 +1,5 @@
 from transformers import pipeline
+from news_data.analytics import track_performance
 
 # Predefined candidate themes
 candidate_labels = [
@@ -37,8 +38,18 @@ zero_shot_classifier = pipeline(
 )
 
 
+@track_performance(
+    metadata_extractor=lambda result: {"themes_found": len(result), "input_length": 0}
+)
 def detect_themes_zeroshot(input_str):
     # print("detect_themes_zeroshot called")
     result = zero_shot_classifier(input_str, candidate_labels=candidate_labels, multi_label=True)
-    return sorted(
+    themes = sorted(
         [(label, round(score, 2)) for label, score in zip(result["labels"], result["scores"]) if score > 0.4])[:3]
+    
+    # Update metadata with input length (hack since decorator runs before we have input_str)
+    import news_data.analytics.performance_tracker as tracker
+    if hasattr(tracker, '_last_metadata'):
+        tracker._last_metadata["input_length"] = len(input_str)
+    
+    return themes

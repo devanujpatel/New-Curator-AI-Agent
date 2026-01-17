@@ -5,6 +5,7 @@ from typing import List, Tuple
 from gliner import GLiNER
 from sentence_transformers import util
 from news_data.ranker.embedder import EmbeddingService
+from news_data.analytics import track_performance
 
 # Load pretrained GLiNER model
 gliner_model = GLiNER.from_pretrained("urchade/gliner_base")
@@ -33,6 +34,10 @@ def extract_entities_gliner(text: str) -> List[Tuple[str, str, float]]:
     Extract + normalize entities from text using GLiNER.
     Returns list of (entity_text, label, confidence).
     """
+    import time
+    from news_data.analytics import track_function_call
+    
+    start_time = time.time()
     raw_entities = gliner_model.predict_entities(text, labels=labels)
 
     # Step 1: filter low confidence
@@ -43,6 +48,12 @@ def extract_entities_gliner(text: str) -> List[Tuple[str, str, float]]:
     ]
 
     if not entities:
+        execution_time = time.time() - start_time
+        track_function_call(
+            "extract_entities_gliner",
+            execution_time,
+            {"entities_found": 0, "text_length": len(text)}
+        )
         return []
 
     # Step 2: merge duplicates (semantic + literal)
@@ -60,6 +71,13 @@ def extract_entities_gliner(text: str) -> List[Tuple[str, str, float]]:
     with open(ENTITY_STORE, "wb") as f:
         pickle.dump(existing_entities, f)
 
+    execution_time = time.time() - start_time
+    track_function_call(
+        "extract_entities_gliner",
+        execution_time,
+        {"entities_found": len(entities), "text_length": len(text)}
+    )
+    
     return entities
 
 

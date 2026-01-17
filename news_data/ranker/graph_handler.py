@@ -3,6 +3,8 @@ import numpy as np
 from news_data.helper.get_cosine_similarity import cosine_similarity
 from difflib import SequenceMatcher
 import re
+import time
+from news_data.analytics import track_function_call
 
 SIMILARITY_THRESHOLD = 0.50
 LOVE_WEIGHT = 1.0
@@ -77,6 +79,7 @@ class Neo4jGraphHandler:
         entities: list of dicts with keys: name, type (optional), description (optional)
         themes: list of dicts with keys: name, description (optional)
         """
+        start_time = time.time()
         node_id = str(article_id)
         embedding_list = embedding.tolist() if isinstance(embedding, np.ndarray) else embedding
         entities = entities or []
@@ -164,6 +167,7 @@ class Neo4jGraphHandler:
                 {"id": node_id},
             )
 
+            similarity_edges_created = 0
             for record in neighbors:
                 other_id = record["other_id"]
                 other_embedding = record["embedding"] or []
@@ -179,6 +183,18 @@ class Neo4jGraphHandler:
                             """,
                             {"id": node_id, "other_id": other_id, "weight": sim},
                         )
+                        similarity_edges_created += 1
+        
+        execution_time = time.time() - start_time
+        track_function_call(
+            "graph_handler.add_article_node",
+            execution_time,
+            {
+                "entities_count": len(entities),
+                "themes_count": len(themes),
+                "similarity_edges_created": similarity_edges_created
+            }
+        )
 
     def update_reaction(self, article_id, reaction):
         node_id = str(article_id)

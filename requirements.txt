@@ -1,20 +1,52 @@
-pandas~=2.3.1
-matplotlib~=3.10.3
-numpy~=1.26.4
-seaborn~=0.13.2
-yfinance~=0.2.65
-scikit-learn~=1.7.0
-statsmodels~=0.14.5
-requests~=2.32.4
-transformers~=4.55.0
-sentence-transformers~=5.1.0
-streamlit~=1.48.0
-pymongo~=4.14.0
-neo4j~=5.28.2
-gliner~=0.2.21
-gensim~=4.3.3
-nltk~=3.9.1
-bertopic~=0.17.3
-RapidFuzz~=3.13.0
+# pandas~=2.3.1
+# matplotlib~=3.10.3
+# numpy~=1.26.4
+# scikit-learn~=1.7.0
+
+
+
+# numpy>=2.1.0
+# pandas>=2.2.3
+# matplotlib~=3.10.0
+# scikit-learn>=1.5.0
+# # Keep the rest as they are now
+# seaborn~=0.13.2
+# yfinance~=0.2.65
+# statsmodels~=0.14.5
+# requests~=2.32.4
+# transformers~=4.55.0
+# sentence-transformers~=5.1.0
+# streamlit~=1.48.0
+# pymongo~=4.14.0
+# neo4j~=5.28.2
+# gliner~=0.2.21
+# gensim~=4.3.3
+# nltk~=3.9.1
+# bertopic~=0.17.3
+# RapidFuzz~=3.13.0
+# uvicorn
+# fastapi
+
+
+
+numpy>=2.1.0
+pandas>=2.2.3
+matplotlib>=3.9.0
+seaborn>=0.13.2
+yfinance>=0.2.40
+scikit-learn>=1.5.0
+statsmodels>=0.14.0
+requests>=2.32.0
+transformers>=4.40.0
+sentence-transformers>=3.0.0
+streamlit>=1.35.0
+pymongo>=4.8.0
+neo4j>=5.20.0
+gliner>=0.2.0
+gensim>=4.3.2
+nltk>=3.8.0
+bertopic>=0.16.0
+RapidFuzz>=3.9.0
 uvicorn
 fastapi
+streamlit-js-eval

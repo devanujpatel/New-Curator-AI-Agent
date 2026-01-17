@@ -2,6 +2,7 @@ import requests
 from news_data.fetcher import blacklist
 from urllib.parse import urlparse
 from datetime import datetime
+from news_data.analytics import track_performance
 
 API_KEY = "8edc4ac0af97446ca93446a5d872169f"
 today = datetime.today().strftime('%Y-%m-%d')
@@ -17,6 +18,9 @@ def get_base_domain(url: str) -> str:
     return hostname.replace("www.", "") if hostname else None
 
 
+@track_performance(
+    metadata_extractor=lambda result: {"articles_fetched": len(result), "categories": len(result) if result else 0}
+)
 def fetch_newsapi_articles(inputs):
     today_all_articles = []
 

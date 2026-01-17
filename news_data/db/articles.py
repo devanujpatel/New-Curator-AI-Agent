@@ -3,6 +3,8 @@ from datetime import datetime, timedelta
 import pymongo
 from bson import ObjectId
 from news_data.db.database import Database
+import time
+from news_data.analytics import track_function_call
 
 
 class ArticleDB:
@@ -21,8 +23,16 @@ class ArticleDB:
 
     # ---------- Insert ----------
     def bulk_add_articles(self, articles):
+        start_time = time.time()
         result = self.articles.insert_many(articles, ordered=False)
         print(f"Inserted {len(result.inserted_ids)}/{len(articles)} articles.")
+        
+        execution_time = time.time() - start_time
+        track_function_call(
+            "articles_db.bulk_add_articles",
+            execution_time,
+            {"articles_count": len(articles), "articles_inserted": len(result.inserted_ids)}
+        )
 
 
     def add_article(self, url, title, description, category, embedding):

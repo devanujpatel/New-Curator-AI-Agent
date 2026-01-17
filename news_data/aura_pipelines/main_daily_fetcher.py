@@ -5,6 +5,8 @@ from news_data.entity_recognition import extract_entities_gliner
 from news_data.theme_detector import detect_themes_zeroshot
 from news_data.helper.generate_article_id import generate_uuid_article_id
 from datetime import datetime
+import time
+from news_data.analytics import track_function_call
 
 today = datetime.now().strftime("%m/%d/%Y")
 
@@ -24,19 +26,32 @@ def final_scorer(article, graph_handler):
 
 
 def get_articles(inputs, articles_db, embedder, graph_handler):
+    start_time = time.time()
+    
     all_today_articles_list = articles_db.get_all_today_articles()
     print(f"fetched {len(all_today_articles_list)} articles from database")
 
     if len(all_today_articles_list) > 5:
-
         articles_dict = {}
         for article in all_today_articles_list:
             articles_dict[article["_id"]] = article
 
+        execution_time = time.time() - start_time
+        track_function_call(
+            "get_articles",
+            execution_time,
+            {
+                "articles_fetched": len(articles_dict),
+                "source": "database",
+                "categories": inputs.get("categories", [])
+            }
+        )
         return articles_dict
 
     api_articles_list = fetch_newsapi_articles(inputs)
     api_articles_dict = {}
+    articles_processed = 0
+    articles_filtered = 0
 
     liked_embeddings = articles_db.get_liked_embeddings()
 
@@ -52,6 +67,7 @@ def get_articles(inputs, articles_db, embedder, graph_handler):
         article["date"] = datetime.now()
 
         init_score(article, liked_embeddings)
+        articles_processed += 1
 
         # only process article if initial scores are above threshold
         if article["interest_score"] + article["liking_score"] > 20:
@@ -68,6 +84,8 @@ def get_articles(inputs, articles_db, embedder, graph_handler):
 
             final_scorer(article, graph_handler)
             api_articles_dict[new_article_id] = article
+        else:
+            articles_filtered += 1
 
     articles_db.bulk_add_articles(api_articles_dict.values())
 
@@ -76,6 +94,20 @@ def get_articles(inputs, articles_db, embedder, graph_handler):
         key=lambda item: item[1]["final_score"],
         reverse=True
     ))
+
+    execution_time = time.time() - start_time
+    track_function_call(
+        "get_articles",
+        execution_time,
+        {
+            "articles_fetched": len(api_articles_list),
+            "articles_processed": articles_processed,
+            "articles_final": len(api_articles_dict),
+            "articles_filtered": articles_filtered,
+            "source": "api",
+            "categories": inputs.get("categories", [])
+        }
+    )
 
     return all_today_articles
 
